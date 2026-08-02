@@ -1,5 +1,5 @@
 LUALATEX ?= lualatex
-PYTHON ?= python3
+PYTHON ?= .venv/bin/python
 
 BUILD_DIR := build
 BODY_PDF := $(BUILD_DIR)/body.pdf
