@@ -1,0 +1,141 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jsps-layout}[2026/08/01 Project-local JSPS bilateral form layout]
+
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{jsps-layout}{LuaLaTeX is required}{Run this document with lualatex.}
+\fi
+
+\RequirePackage{luatexja-fontspec}
+\RequirePackage{geometry}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{mathtools}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{caption}
+\RequirePackage{float}
+\RequirePackage{xcolor}
+
+% Match the MediaBox of guidelines/template_blank.pdf exactly in PDF points.
+\geometry{
+  paperwidth=595.32bp,
+  paperheight=841.92bp,
+  left=51bp,
+  right=51.12bp,
+  top=215.24bp,
+  bottom=56.70bp,
+  headheight=0pt,
+  headsep=0pt,
+  footskip=0pt
+}
+\pagestyle{empty}
+
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+
+\IfFontExistsTF{Noto Serif CJK JP}{
+  \setmainjfont{Noto Serif CJK JP}
+}{
+  \IfFontExistsTF{Harano Aji Mincho}{
+    \setmainjfont{Harano Aji Mincho}
+  }{
+    \PackageError{jsps-layout}{No supported Japanese serif font was found}
+      {Install Noto Serif CJK JP or Harano Aji Mincho.}
+  }
+}
+\IfFontExistsTF{Noto Sans CJK JP}{
+  \setsansjfont{Noto Sans CJK JP}
+}{
+  \IfFontExistsTF{Harano Aji Gothic}{
+    \setsansjfont{Harano Aji Gothic}
+  }{
+    \PackageError{jsps-layout}{No supported Japanese sans-serif font was found}
+      {Install Noto Sans CJK JP or Harano Aji Gothic.}
+  }
+}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\abovedisplayskip}{5bp plus 1bp minus 1bp}
+\setlength{\belowdisplayskip}{5bp plus 1bp minus 1bp}
+\setlength{\abovedisplayshortskip}{3bp plus 1bp}
+\setlength{\belowdisplayshortskip}{3bp plus 1bp}
+\setlength{\textfloatsep}{7bp plus 2bp minus 1bp}
+\setlength{\floatsep}{6bp plus 2bp minus 1bp}
+\setlength{\intextsep}{6bp plus 2bp minus 1bp}
+\setlength{\leftmargini}{2em}
+\setlength{\leftmarginii}{1.7em}
+\renewcommand{\labelitemi}{\textbullet}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\captionsetup{font=small,labelfont=bf,skip=3bp}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {0.70\baselineskip \@plus .15\baselineskip \@minus .10\baselineskip}%
+  {0.22\baselineskip}%
+  {\normalfont\sffamily\bfseries\fontsize{12bp}{14bp}\selectfont}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {0.50\baselineskip \@plus .12\baselineskip \@minus .08\baselineskip}%
+  {0.16\baselineskip}%
+  {\normalfont\sffamily\bfseries\fontsize{10.8bp}{13bp}\selectfont}}
+\makeatother
+
+\newcommand{\JSPSBodyStyle}{%
+  \fontsize{10.5bp}{15bp}\selectfont
+  \setlength{\parindent}{1em}%
+  \setlength{\parskip}{0pt}%
+}
+
+\ExplSyntaxOn
+% Top margins are derived from the exact lower edge of each protected box,
+% plus an 8 bp separation.  Coordinates are for template_blank.pdf only.
+\clist_const:Nn \c__jsps_top_margin_clist
+  {215.24bp,80.48bp,107.24bp,80.48bp,201.56bp,80.48bp,217.40bp}
+
+\cs_new_protected:Npn \__jsps_set_geometry:n #1
+  {
+    \newgeometry{
+      left=51bp,
+      right=51.12bp,
+      top=\clist_item:Nn \c__jsps_top_margin_clist {#1},
+      bottom=56.70bp,
+      headheight=0pt,
+      headsep=0pt,
+      footskip=0pt
+    }
+  }
+
+\NewDocumentCommand{\JSPSPage}{m m}
+  {
+    \int_compare:nNnF {#1} > {0}
+      {\PackageError{jsps-layout}{Invalid page number #1}{Use page numbers 1 through 7.}}
+    \int_compare:nNnF {#1} < {8}
+      {\PackageError{jsps-layout}{Invalid page number #1}{Use page numbers 1 through 7.}}
+    \int_compare:nNnF {\value{page}} = {#1}
+      {
+        \PackageError{jsps-layout}
+          {Page #1 starts on physical page \thepage}
+          {A preceding pages/pageXX.tex probably overflowed. Shorten it before composing the form.}
+      }
+    \__jsps_set_geometry:n {#1}
+    \thispagestyle{empty}
+    \JSPSBodyStyle
+    \input{#2}
+    \clearpage
+    \int_compare:nNnF {\value{page}} = {#1 + 1}
+      {
+        \PackageError{jsps-layout}
+          {Content for form page #1 occupied more than one PDF page}
+          {Shorten #2. The foreground PDF must contain exactly seven pages.}
+      }
+  }
+\ExplSyntaxOff
+
+\newcommand{\JSPSPlaceholder}[1]{%
+  \noindent\textcolor{gray}{\sffamily
+    【\texttt{pages/page#1.tex} の本文をここに記入し、この案内を削除】}%
+}
