@@ -2,15 +2,16 @@
 
 ## このリポジトリの目的
 
-AIエージェントと協働し、申請書に何をどう書くかの検討、文面の素案作成、図の素案作成などを行います。申請書本文は`latex/pages/page01.tex`から`latex/pages/page07.tex`で管理し、LuaLaTeXで組版と長さの調整を行います。提出候補は`latex/build/application.pdf`です。
+AIエージェントと協働し、申請書に何をどう書くかの検討、文面の素案作成、図の素案作成などを行います。申請書本文は`latex/sections/section01.tex`から`latex/sections/section04.tex`で管理し、LuaLaTeXで組版と長さの調整を行います。提出候補は`latex/build/application.pdf`です。
 
 Markdown内の数式には、インラインで`$...$`、別行で`$$...$$`を用います。TeXファイルでは通常のLaTeX記法を用います。
 
 ## LaTeXによる申請書作成
 
-- 申請書本文の正本は`latex/pages/page01.tex`から`latex/pages/page07.tex`とします。
-- `latex/main.tex`にある`\JSPSPage`の順序や個数は変更しません。
-- 図は`latex/figures/`に置き、該当する頁のTeXファイルから配置します。
+- 申請書本文の正本は`latex/sections/section01.tex`から`latex/sections/section04.tex`とします。それぞれ申請項目（1）から（4）に対応します。
+- `latex/main.tex`にある`\JSPSSection`の順序や個数は変更しません。（1）～（3）は各2頁、（4）は1頁へ自動的に流し込まれます。
+- ドラフト中に指定頁数を超えた本文は項目末尾でクリップされ、警告は出ますがビルドは停止しません。提出前には警告を解消し、文章が欠落していないことを確認します。
+- 図は`latex/figures/`に置き、該当する項目のTeXファイルから配置します。
 - 本文や図表を変更した後は、リポジトリルートから`make -C latex`と`make -C latex verify`を実行します。
 - 提出候補は`latex/build/application.pdf`です。提出前に全頁を目視確認します。
 - `latex/build/`内の生成物は直接編集しません。

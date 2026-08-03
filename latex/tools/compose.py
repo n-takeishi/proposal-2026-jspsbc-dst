@@ -40,16 +40,21 @@ PAGE_WIDTH = 595.32
 PAGE_HEIGHT = 841.92
 PAGE_COUNT = 7
 
-# (left, bottom, right, top), in PDF points.  Each top is 8 bp below the exact
-# lower border of the protected instruction box measured in template_blank.pdf.
+# (left, bottom, right, top), in PDF points.  Pages 1 and 3 are 1 bp below the
+# exact lower border of their protected instruction boxes; the other pages are
+# 8 bp below.  Section 1 follows page 1's wider measure across pages 1 and 2.
+#
+# LaTeX lays out text down to y=56.70 bp, but glyphs on the final baseline can
+# extend below that logical boundary.  Let the PDF clip continue 5 bp lower so
+# descenders are preserved without changing line breaks or page allocation.
 BODY_CLIPS = (
-    (51.00, 56.70, 544.20, 626.68),
-    (51.00, 56.70, 544.20, 761.44),
-    (51.00, 56.70, 544.20, 734.68),
-    (51.00, 56.70, 544.20, 761.44),
-    (51.00, 56.70, 544.20, 640.36),
-    (51.00, 56.70, 544.20, 761.44),
-    (51.00, 56.70, 544.20, 624.52),
+    (51.00, 51.70, 550.68, 633.68),
+    (51.00, 51.70, 550.68, 761.44),
+    (51.00, 51.70, 544.20, 741.68),
+    (51.00, 51.70, 544.20, 761.44),
+    (51.00, 51.70, 544.20, 640.36),
+    (51.00, 51.70, 544.20, 761.44),
+    (51.00, 51.70, 544.20, 624.52),
 )
 
 
@@ -137,7 +142,7 @@ def _check_source_pdfs(template: PdfReader, body: PdfReader) -> None:
     if len(body.pages) != PAGE_COUNT:
         raise CompositionError(
             f"LaTeX body has {len(body.pages)} pages; expected exactly {PAGE_COUNT}. "
-            "A pages/pageXX.tex file probably overflowed."
+            "The fixed section layout must emit exactly seven pages."
         )
     expected = (0.0, 0.0, PAGE_WIDTH, PAGE_HEIGHT)
     for label, reader in (("template", template), ("body", body)):

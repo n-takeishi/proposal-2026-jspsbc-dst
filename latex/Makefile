@@ -4,7 +4,7 @@ PYTHON ?= .venv/bin/python
 BUILD_DIR := build
 BODY_PDF := $(BUILD_DIR)/body.pdf
 FINAL_PDF := $(BUILD_DIR)/application.pdf
-TEX_SOURCES := main.tex jsps-layout.sty $(wildcard pages/*.tex)
+TEX_SOURCES := main.tex jsps-layout.sty $(wildcard sections/*.tex)
 TEMPLATE_PDF := ../guidelines/template_blank.pdf
 
 .PHONY: all verify clean

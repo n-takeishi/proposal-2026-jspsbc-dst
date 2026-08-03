@@ -1,20 +1,66 @@
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 
 % 今回の template_blank.pdf 専用のページ寸法・本文領域を設定します。
 \usepackage{jsps-layout}
+\usepackage{array}
 
 % 必要な追加パッケージや自分用マクロは、この位置に記載してください。
 % \newcommand{\E}{\mathbb{E}}
 
+\newcommand{\JSPSHead}[1]{%
+  \par\addvspace{0.35\baselineskip}%
+  \begingroup
+  \setlength{\fboxsep}{1bp}%
+  \noindent\colorbox{black}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \color{white}\sffamily\bfseries #1
+    }%
+  }%
+  \par\nobreak
+  \endgroup
+  \vspace{0.10\baselineskip}%
+}
+
+\newcommand{\JSPSMinorHead}[1]{%
+  \par\addvspace{0.20\baselineskip}%
+  \begingroup
+  \setlength{\fboxsep}{0.5bp}%
+  \setlength{\fboxrule}{0.5bp}%
+  \noindent\fbox{\bfseries #1}%
+  \endgroup
+  \nobreak\hspace{0.6em}\ignorespaces
+}
+
+% 作図前のレイアウト確認用。完成した図を配置するときに置き換えます。
+\newcommand{\DraftFigure}[2]{%
+  \par\smallskip
+  \noindent\setlength{\fboxsep}{4bp}%
+  \fcolorbox{black!35}{black!3}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \centering\sffamily\fontsize{8.5bp}{10.5bp}\selectfont
+      \textbf{#1}\quad #2
+    \end{minipage}%
+  }%
+  \par\smallskip
+}
+
+\newcommand{\DraftNotice}[1]{%
+  \par\medskip
+  \noindent\setlength{\fboxsep}{7bp}%
+  \fcolorbox{black!35}{black!3}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \color{black!65}\sffamily #1
+    \end{minipage}%
+  }%
+}
+
 \begin{document}
 
-% 本文はページごとのファイルだけを編集します。順序とページ数は変更しません。
-\JSPSPage{1}{pages/page01.tex}
-\JSPSPage{2}{pages/page02.tex}
-\JSPSPage{3}{pages/page03.tex}
-\JSPSPage{4}{pages/page04.tex}
-\JSPSPage{5}{pages/page05.tex}
-\JSPSPage{6}{pages/page06.tex}
-\JSPSPage{7}{pages/page07.tex}
+% 本文は申請項目ごとの4ファイルで管理します。各項目は指定された
+% 2、2、2、1ページへ自動的に流し込まれます。順序は変更しません。
+\JSPSSection{1}{sections/section01.tex}
+\JSPSSection{2}{sections/section02.tex}
+\JSPSSection{3}{sections/section03.tex}
+\JSPSSection{4}{sections/section04.tex}
 
 \end{document}
