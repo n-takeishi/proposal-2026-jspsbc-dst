@@ -1,19 +1,105 @@
 \JSPSHead{① これまでの相手国側研究者との交流状況及び交渉経過}
-\DraftNotice{【要執筆】インド側研究者との交流実績、本申請に向けた交渉経過、合意済みの事項を記載する。}
+元PDFには、共通の英文課題名、日印の代表者と参加者、24か月の期間、研究目的、理論課題、相互訪問の上限が一つの提案としてまとめられている。
+インド側のISRO支援課題と日本側代表者のKoopman作用素に関する専門性の相補性も示され、研究の基本構想と申請チームを共有する案は作成されている。
+
+一方、元PDFの「日本との関連研究活動および日本側代表者との連絡経緯」の欄は空欄であり、共同研究の分担と訪問目的を記す欄にも具体的な記載がない。
+このため、これまでの会議や連絡を実施済みの事実として本文に書くことはできない。
+
+\DraftNotice{\textbf{【要確認】}最終稿では、初回連絡の時期、打合せの日付・方法・参加者、そこで検討した研究課題、24か月計画と相互訪問について合意した事項を、実際の経過に沿って追記する。日印双方の申請書で英文課題名、代表者名、申請区分、研究期間、訪問計画が一致していることも提出前に確認する。}
 
 \JSPSHead{② 年度別の双方の協力分担、交流計画、渡航・受入計画}
 
 \JSPSMinorHead{協力分担}
-\textcolor{gray}{【日本側とインド側の役割、および共同で行う作業を記載】}
+日本側はKoopman表現、閉包誤差、ジャンプ写像のスペクトル、切替安定性を、インド側は歩容・接触モードの設定、実機データ取得、モデル予測制御への組込み、実機試験を主導する。
+インド側のISRO支援課題により導入する四脚ロボットを実験基盤とする。
+
+状態・入力・接触イベントの定義、比較条件、モデルと制御器の統合、解析、論文等は日印共同で行う。
+Koki HiranoとAryan Soniya Dugeはモデル実装と検証に参加するが、具体的な分担と身分は確認後に確定する。
 
 \JSPSMinorHead{具体的な実施計画}
-\textcolor{gray}{【研究課題ごとの手順、担当、到達点を記載】}
+まず状態、制御入力、接触モード、着地・離地イベントを共通に定義し、SRBM、連続残差Koopmanモデル、本研究のモデルを同じ条件で比較できる環境を整える。
 
+次に、各モードの時間発展とジャンプ写像を学習し、共通表現とモード別表現について予測精度、閉包誤差、必要なデータ量を比べる。
+歩行中に現れる作用素の積を解析し、切替系列全体の安定性も評価する。
+
+学習モデルをモデル予測制御へ組み込み、接触系列を与えた凸最適化と、切替を含めた場合の性能・計算量を検証する。
+実機試験を低速・平坦な条件から高速運動・凹凸面へ段階的に広げ、有効な条件と限界を整理する。
+
+\newpage
 \JSPSMinorHead{年度別研究計画}
-\textcolor{gray}{【年度または時期ごとの研究内容と到達点を記載】}
+% 元PDFの工程表は3+9+6=18か月であるため、第13～18月の統合解析・
+% 実機検証を補い、文書化等を第19～24月へ置いた暫定案である。
+\begin{wrapfigure}{r}{0.47\linewidth}
+  \vspace{-\intextsep}
+  \centering
+  \begin{ganttchart}[
+    x unit=0.22cm,
+    y unit title=0.35cm,
+    y unit chart=0.42cm,
+    hgrid,
+    vgrid,
+    title height=1,
+    title/.append style={fill=black!10,draw=black!45},
+    title label font=\sffamily\bfseries\fontsize{6bp}{6.5bp}\selectfont,
+    bar height=0.62,
+    bar/.append style={fill=black!45,draw=black!70},
+    bar label font=\sffamily\fontsize{7bp}{7.5bp}\selectfont,
+    bar label node/.append style={text width=1.25cm,align=right},
+    canvas/.append style={draw=none}
+  ]{1}{24}
+    \gantttitle{第1年度}{12}
+    \gantttitle{第2年度}{12} \\
+    \gantttitle{1--3}{3}
+    \gantttitle{4--6}{3}
+    \gantttitle{7--9}{3}
+    \gantttitle{10--12}{3}
+    \gantttitle{13--15}{3}
+    \gantttitle{16--18}{3}
+    \gantttitle{19--21}{3}
+    \gantttitle{22--24}{3} \\
+    \ganttbar[bar/.append style={fill=black!25}]
+      {準備}{1}{3} \\
+    \ganttbar[bar/.append style={fill=black!35}]
+      {モデル学習}{4}{9} \\
+    \ganttbar
+      {制御実装}{10}{12} \\
+    \ganttbar[bar/.append style={fill=black!50}]
+      {解析・実機}{13}{18} \\
+    \ganttbar[bar/.append style={fill=black!60}]
+      {統合試験}{19}{21} \\
+    \ganttbar[bar/.append style={fill=black!70}]
+      {成果}{22}{24}
+  \end{ganttchart}
+\end{wrapfigure}
+研究期間は24か月とし、採択後の開始月を第1月とする。
+第1～3月に対象とする歩容、接触モード、状態・入力、比較方法とデータ形式を確定する。
+第4～9月にモード内の時間発展とジャンプ写像を学習し、共有表現とモード別表現の閉包誤差を評価する。
+第10～12月に学習モデルをモデル予測制御へ接続し、初期の数値検証と実機実装を行う。
+第13～18月に切替安定性と遷移データ量の影響を解析し、低速・平坦な条件から実機試験を進める。
+第19～21月に高速運動・凹凸面で統合試験を行い、既存モデルと比較する。
+第22～24月に適用範囲と限界を整理し、共同論文、報告書、知的財産の取決め、事業後の計画をまとめる。
 
 \JSPSMinorHead{交流計画、渡航・受入計画}
-\textcolor{gray}{【オンライン会議、渡航、受入の時期・人数・目的を記載】}
+元PDFでは、各年度について、インドから日本へ2訪問、日本からインドへ2訪問を予定し、各訪問の上限を30日としている。
+一人の渡航を一訪問と数え、各訪問を次の研究目的に対応させる。
 
-\JSPSMinorHead{研究上のリスクと代替策}
-\textcolor{gray}{【想定されるリスクと、計画を達成するための代替策を記載】}
+{\fontsize{9.5bp}{12bp}\selectfont
+\par\smallskip
+\noindent\hangindent=7.2em\hangafter=1
+\textbf{第1年度・日→印：}2訪問、各30日以内。実機・計測系の確認、接触イベントの定義、初期データ取得、学習モデルの実装と低速試験を行う。
+
+\noindent\hangindent=7.2em\hangafter=1
+\textbf{第1年度・印→日：}2訪問、各30日以内。ハイブリッドモデルの実装、閉包誤差の評価、ジャンプ写像と制御器の接続を行う。
+
+\noindent\hangindent=7.2em\hangafter=1
+\textbf{第2年度・日→印：}2訪問、各30日以内。安定性解析を実機へ反映し、高速運動・不整地で統合試験と再現実験を行う。
+
+\noindent\hangindent=7.2em\hangafter=1
+\textbf{第2年度・印→日：}2訪問、各30日以内。適用限界を整理し、共同論文・報告書・事業後の研究計画を作成する。
+}
+
+\par\smallskip
+\noindent\textcolor{gray}{\textbf{【要確認】}各訪問の参加者、実施月、実日数と、上記枠が日印双方の規程・予算で実施可能かを確認する。}
+
+\par\smallskip
+\noindent\textbf{リスク対応：}共通の有限次元表現やLyapunov関数が得られなければ、モード・接触系列を限定して閉包誤差と作用素の積を評価する。遷移データが不足する場合は不確かさを示し、検証できる歩容・速度域に実機評価を限定する。

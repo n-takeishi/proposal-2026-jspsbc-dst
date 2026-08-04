@@ -3,6 +3,18 @@
 % 今回の template_blank.pdf 専用のページ寸法・本文領域を設定します。
 \usepackage{jsps-layout}
 \usepackage{array}
+\usepackage{wrapfig}
+\usepackage{pgfgantt}
+\usepackage[
+  backend=biber,
+  style=authoryear,
+  sorting=none,
+  maxcitenames=2,
+  mincitenames=1,
+  uniquename=false,
+  uniquelist=false
+]{biblatex}
+\addbibresource{references.bib}
 
 % 必要な追加パッケージや自分用マクロは、この位置に記載してください。
 % \newcommand{\E}{\mathbb{E}}
@@ -31,17 +43,118 @@
   \nobreak\hspace{0.6em}\ignorespaces
 }
 
+% 本文中の著者年引用。引数には references.bib のラベルを指定する。
+% 単著は「著者 年」、二著は「著者 & 著者 年」、三著以上は「第一著者+ 年」とする。
+\newbibmacro*{jsps:name:family}{%
+  \ifnumgreater{\value{listcount}}{\value{liststart}}
+    {\ifnumequal{\value{listcount}}{\value{liststop}}
+       {\addspace\&\space}
+       {\addcomma\space}}
+    {}%
+  \ifdefvoid{\namepartprefix}
+    {}
+    {\mkbibnameprefix{\namepartprefix}\addspace}%
+  \mkbibnamefamily{\namepartfamily}%
+}
+
+\DeclareNameFormat{jspscite}{%
+  \usebibmacro{jsps:name:family}%
+  \ifboolexpr{
+    test {\ifnumequal{\value{listcount}}{\value{liststop}}}
+    and
+    test \ifmorenames
+  }
+    {\mbox{+}}
+    {}%
+}
+
+\DeclareCiteCommand{\JSPSTextCite}
+  {}
+  {\printnames[jspscite]{labelname}%
+   \setunit{\addnbspace}%
+   \printlabeldateextra}
+  {\multicitedelim}
+  {}
+
+% 申請書末尾用のコンパクトな参考文献一覧。
+\newenvironment{JSPSReferences}{%
+  \par\addvspace{0.50\baselineskip}%
+  \begingroup
+  \setlength{\parindent}{0pt}%
+  \setlength{\parskip}{0pt}%
+  \emergencystretch=1em
+  \fontsize{8bp}{8.8bp}\selectfont
+  \noindent{\sffamily\bfseries\fontsize{8.5bp}{8.8bp}\selectfont 参考文献}%
+  \hspace{0.8em}\ignorespaces
+}{%
+  \par
+  \endgroup
+}
+
+\DeclareNameFormat{jspsrefname}{%
+  \usebibmacro{jsps:name:family}%
+  \ifboolexpr{
+    test {\ifnumequal{\value{listcount}}{\value{liststop}}}
+    and
+    test \ifmorenames
+  }
+    {\addspace\mkbibemph{et\addabbrvspace al\adddot}}
+    {}%
+}
+
+\DeclareFieldFormat{jspstitle}{#1}
+\DeclareFieldFormat{jspsvenue}{#1}
+\DeclareFieldFormat{jspsjournal}{\mkbibemph{#1}}
+\DeclareFieldFormat{jspsvolume}{\mkbibbold{#1}}
+\DeclareFieldFormat{jspspages}{#1}
+\DeclareFieldFormat{jspseprint}{#1}
+
+\newbibmacro*{jsps:venue}{%
+  \iffieldundef{booktitle}
+    {\iffieldundef{journaltitle}
+       {\iffieldundef{eprint}
+          {}
+          {\printtext{arXiv:\printfield[jspseprint]{eprint}}}}
+       {\printfield[jspsjournal]{journaltitle}%
+        \iffieldundef{volume}
+          {}
+          {\setunit{\addspace}%
+           \printfield[jspsvolume]{volume}}%
+        \iffieldundef{number}
+          {}
+          {\printtext[parens]{\printfield{number}}}%
+        \iffieldundef{pages}
+          {}
+          {\setunit{\addcolon\space}%
+           \printfield[jspspages]{pages}}}}
+    {\printfield[jspsvenue]{booktitle}}%
+}
+
+\DeclareCiteCommand{\JSPSRef}
+  {}
+  {\printnames[jspsrefname]{labelname}%
+   \setunit{\addcomma\space}%
+   \printfield[jspstitle]{title}%
+   \setunit{\addcomma\space}%
+   \usebibmacro{jsps:venue}%
+   \setunit{\addspace}%
+   \printtext[parens]{\printfield{year}}%
+   \addperiod
+   \hspace{0.7em}\allowbreak}
+  {\multicitedelim}
+  {}
+
 % 作図前のレイアウト確認用。完成した図を配置するときに置き換えます。
 \newcommand{\DraftFigure}[2]{%
-  \par\smallskip
-  \noindent\setlength{\fboxsep}{4bp}%
+  \par\vspace{1bp}%
+  \noindent\setlength{\fboxsep}{2.5bp}%
   \fcolorbox{black!35}{black!3}{%
     \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
       \centering\sffamily\fontsize{8.5bp}{10.5bp}\selectfont
       \textbf{#1}\quad #2
     \end{minipage}%
   }%
-  \par\smallskip
+  \par\vspace{1bp}%
 }
 
 \newcommand{\DraftNotice}[1]{%
@@ -52,6 +165,59 @@
       \color{black!65}\sffamily #1
     \end{minipage}%
   }%
+}
+
+% （3）（4）の業績欄で共用する、改頁と余白を調整した番号付きリスト。
+\newdimen\JSPSReservedSpace
+\newcommand{\JSPSNeedSpace}[1]{%
+  \par
+  \begingroup
+    \JSPSReservedSpace=#1\relax
+    \vskip 0pt plus \JSPSReservedSpace
+    \penalty -100
+    \vskip 0pt plus -\JSPSReservedSpace
+    \vskip \JSPSReservedSpace
+    \penalty 9999
+    \vskip -\JSPSReservedSpace
+    \vskip 0pt
+  \endgroup
+}
+
+\newcommand{\JSPSAchievementCategory}[1]{%
+  \JSPSNeedSpace{3.5\baselineskip}%
+  \addvspace{0.06\baselineskip}%
+  \noindent{\bfseries #1}\par\nobreak
+}
+
+\newcommand{\JSPSReviewStatus}[1]{%
+  {\sffamily\bfseries[査読#1]}\hspace{0.35em}%
+}
+
+\newcounter{JSPSAchievementNo}
+\newenvironment{JSPSAchievementList}{%
+  \begin{list}{\arabic{JSPSAchievementNo}.}{%
+    \usecounter{JSPSAchievementNo}%
+    \setlength{\leftmargin}{1.7em}%
+    \setlength{\labelwidth}{1.25em}%
+    \setlength{\labelsep}{0.35em}%
+    \setlength{\itemindent}{0pt}%
+    \setlength{\listparindent}{0pt}%
+    \setlength{\topsep}{-0.12\baselineskip}%
+    \setlength{\partopsep}{0pt}%
+    \setlength{\itemsep}{0pt}%
+    \setlength{\parsep}{0pt}%
+  }%
+}{%
+  \end{list}
+}
+
+% 解説は任意。引数が空なら何も出力せず、余白も生じない。
+\newcommand{\JSPSAchievementNote}[1]{%
+  \if\relax\detokenize{#1}\relax
+  \else
+    \par\nobreak\noindent
+    {\fontsize{10pt}{12pt}\selectfont\textbf{解説：}#1\par}%
+  \fi
 }
 
 \begin{document}

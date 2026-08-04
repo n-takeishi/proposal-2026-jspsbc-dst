@@ -94,10 +94,11 @@
 
 \ExplSyntaxOn
 % Top margins are derived from the exact lower edge of each protected box.
-% Pages 1 and 3 use a compact 1 bp separation; the other pages use 8 bp.
+% Pages 1, 3, 5, and 7 use a compact 1 bp separation below their instruction
+% boxes; continuation pages use 8 bp.
 % Coordinates are for template_blank.pdf only.
 \clist_const:Nn \c__jsps_top_margin_clist
-  {208.24bp,80.48bp,100.24bp,80.48bp,201.56bp,80.48bp,217.40bp}
+  {208.24bp,80.48bp,100.24bp,80.48bp,194.56bp,80.48bp,210.40bp}
 
 % The original form's page-1 instruction box is 6.48 bp wider than the boxes
 % on pages 2--7.  Section 1 keeps that wider measure across both of its pages;
