@@ -2,9 +2,9 @@
 """Append LaTeX body pages to the untouched JSPS template PDF.
 
 The output is an incremental PDF update: every byte of the template remains
-an exact prefix of the result.  Only revised page dictionaries and new body
-objects are appended.  Original content streams and resources are referenced
-unchanged.
+an exact prefix of the result.  The seven form pages retain their original
+objects; draft-only overflow pages from the LaTeX body may be appended after
+them so clipped material remains visible while the application is edited.
 """
 
 from __future__ import annotations
@@ -42,15 +42,15 @@ PAGE_COUNT = 7
 
 # (left, bottom, right, top), in PDF points.  Pages 1, 3, 5, and 7 are 1 bp
 # below the exact lower border of their protected instruction boxes; the
-# continuation pages are 8 bp below.  Section 1 follows page 1's wider measure
-# across pages 1 and 2.
+# continuation pages are 8 bp below.  Although page 1's instruction box is
+# wider, every page uses the narrower standard measure from pages 2--7.
 #
 # LaTeX lays out text down to y=56.70 bp, but glyphs on the final baseline can
 # extend below that logical boundary.  Let the PDF clip continue 5 bp lower so
 # descenders are preserved without changing line breaks or page allocation.
 BODY_CLIPS = (
-    (51.00, 51.70, 550.68, 633.68),
-    (51.00, 51.70, 550.68, 761.44),
+    (51.00, 51.70, 544.20, 633.68),
+    (51.00, 51.70, 544.20, 761.44),
     (51.00, 51.70, 544.20, 741.68),
     (51.00, 51.70, 544.20, 761.44),
     (51.00, 51.70, 544.20, 647.36),
@@ -140,10 +140,10 @@ def _check_source_pdfs(template: PdfReader, body: PdfReader) -> None:
         raise CompositionError(
             f"Template has {len(template.pages)} pages; expected {PAGE_COUNT}."
         )
-    if len(body.pages) != PAGE_COUNT:
+    if len(body.pages) < PAGE_COUNT:
         raise CompositionError(
-            f"LaTeX body has {len(body.pages)} pages; expected exactly {PAGE_COUNT}. "
-            "The fixed section layout must emit exactly seven pages."
+            f"LaTeX body has {len(body.pages)} pages; expected at least {PAGE_COUNT}. "
+            "The fixed section layout must emit all seven form pages."
         )
     expected = (0.0, 0.0, PAGE_WIDTH, PAGE_HEIGHT)
     for label, reader in (("template", template), ("body", body)):
@@ -353,11 +353,13 @@ def verify_output(template_path: Path, output_path: Path, hash_file: Path) -> li
 
     template = PdfReader(template_path)
     output = PdfReader(output_path)
-    if len(output.pages) != PAGE_COUNT:
-        raise CompositionError(f"Output has {len(output.pages)} pages; expected {PAGE_COUNT}.")
+    if len(output.pages) < PAGE_COUNT:
+        raise CompositionError(
+            f"Output has {len(output.pages)} pages; expected at least {PAGE_COUNT}."
+        )
 
     for index, (source_page, result_page) in enumerate(
-        zip(template.pages, output.pages), start=1
+        zip(template.pages, output.pages[:PAGE_COUNT]), start=1
     ):
         if _ref_identity(source_page.indirect_reference) != _ref_identity(
             result_page.indirect_reference
@@ -392,6 +394,15 @@ def verify_output(template_path: Path, output_path: Path, hash_file: Path) -> li
         ):
             raise CompositionError(f"Output MediaBox changed on page {index}.")
 
+    for index, page in enumerate(output.pages[PAGE_COUNT:], start=PAGE_COUNT + 1):
+        if any(
+            abs(a - b) > 0.01
+            for a, b in zip(_page_box(page), (0.0, 0.0, PAGE_WIDTH, PAGE_HEIGHT))
+        ):
+            raise CompositionError(f"Draft overflow page {index} has an invalid MediaBox.")
+        if int(page.get("/Rotate", 0)) != 0:
+            raise CompositionError(f"Draft overflow page {index} is rotated.")
+
     for key in ("/Root", "/Info"):
         if _ref_identity(template.trailer.raw_get(key)) != _ref_identity(
             output.trailer.raw_get(key)
@@ -408,6 +419,9 @@ def verify_output(template_path: Path, output_path: Path, hash_file: Path) -> li
     original_page_ids = {
         page.indirect_reference.idnum for page in template.pages
     }
+    pages_reference = template.trailer["/Root"].raw_get("/Pages")
+    pages_identity = _ref_identity(pages_reference)
+    original_pages_tree_ids = set() if pages_identity is None else {pages_identity[0]}
     appended = output_bytes[len(template_bytes) :]
     appended_object_ids = {
         int(value) for value in re.findall(rb"(?m)^(\d+) 0 obj\b", appended)
@@ -415,7 +429,9 @@ def verify_output(template_path: Path, output_path: Path, hash_file: Path) -> li
     unexpected_revisions = {
         value
         for value in appended_object_ids
-        if value < template_size and value not in original_page_ids
+        if value < template_size
+        and value not in original_page_ids
+        and value not in original_pages_tree_ids
     }
     if unexpected_revisions:
         raise CompositionError(
@@ -423,12 +439,19 @@ def verify_output(template_path: Path, output_path: Path, hash_file: Path) -> li
             + ", ".join(str(value) for value in sorted(unexpected_revisions))
         )
 
+    overflow_page_count = len(output.pages) - PAGE_COUNT
+    page_count_message = (
+        "original metadata, page-object IDs, resources, and MediaBox preserved; "
+        f"{overflow_page_count} draft overflow page(s) appended"
+        if overflow_page_count
+        else "original metadata, page-object IDs, resources, MediaBox, and page count: preserved"
+    )
     return [
         f"template SHA-256: {actual_hash}",
         f"exact template prefix: {len(template_bytes)} bytes",
         "original content streams: unchanged and still referenced",
-        "original metadata, page-object IDs, resources, MediaBox, and page count: preserved",
-        "LaTeX body: appended as clipped Form XObjects on 7 pages",
+        page_count_message,
+        "LaTeX body: appended as clipped Form XObjects on 7 form pages",
     ]
 
 
@@ -454,9 +477,11 @@ def compose(template_path: Path, body_path: Path, output_path: Path, hash_file: 
 
     writer = PdfWriter(str(template_path), incremental=True)
     for index, (template_page, body_page) in enumerate(
-        zip(writer.pages, body_reader.pages), start=1
+        zip(writer.pages, body_reader.pages[:PAGE_COUNT]), start=1
     ):
         _append_body_to_page(template_page, body_page, writer, index)
+    for body_page in body_reader.pages[PAGE_COUNT:]:
+        writer.add_page(body_page)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     temporary = output_path.with_name(output_path.name + ".tmp")

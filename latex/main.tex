@@ -4,17 +4,7 @@
 \usepackage{jsps-layout}
 \usepackage{array}
 \usepackage{wrapfig}
-\usepackage{pgfgantt}
-\usepackage[
-  backend=biber,
-  style=authoryear,
-  sorting=none,
-  maxcitenames=2,
-  mincitenames=1,
-  uniquename=false,
-  uniquelist=false
-]{biblatex}
-\addbibresource{references.bib}
+\input{references.tex}
 
 % 必要な追加パッケージや自分用マクロは、この位置に記載してください。
 % \newcommand{\E}{\mathbb{E}}
@@ -45,36 +35,14 @@
 
 % 本文中の著者年引用。引数には references.bib のラベルを指定する。
 % 単著は「著者 年」、二著は「著者 & 著者 年」、三著以上は「第一著者+ 年」とする。
-\newbibmacro*{jsps:name:family}{%
-  \ifnumgreater{\value{listcount}}{\value{liststart}}
-    {\ifnumequal{\value{listcount}}{\value{liststop}}
-       {\addspace\&\space}
-       {\addcomma\space}}
-    {}%
-  \ifdefvoid{\namepartprefix}
-    {}
-    {\mkbibnameprefix{\namepartprefix}\addspace}%
-  \mkbibnamefamily{\namepartfamily}%
+\newcommand{\JSPSTextCite}[1]{%
+  \ifcsname JSPSCite@#1\endcsname
+    \csname JSPSCite@#1\endcsname
+  \else
+    \PackageError{main}{Unknown reference key `#1'}
+      {Add the key to references.bib and rebuild references.tex.}%
+  \fi
 }
-
-\DeclareNameFormat{jspscite}{%
-  \usebibmacro{jsps:name:family}%
-  \ifboolexpr{
-    test {\ifnumequal{\value{listcount}}{\value{liststop}}}
-    and
-    test \ifmorenames
-  }
-    {\mbox{+}}
-    {}%
-}
-
-\DeclareCiteCommand{\JSPSTextCite}
-  {}
-  {\printnames[jspscite]{labelname}%
-   \setunit{\addnbspace}%
-   \printlabeldateextra}
-  {\multicitedelim}
-  {}
 
 % 申請書末尾用のコンパクトな参考文献一覧。
 \newenvironment{JSPSReferences}{%
@@ -83,66 +51,22 @@
   \setlength{\parindent}{0pt}%
   \setlength{\parskip}{0pt}%
   \emergencystretch=1em
-  \fontsize{8bp}{8.8bp}\selectfont
-  \noindent{\sffamily\bfseries\fontsize{8.5bp}{8.8bp}\selectfont 参考文献}%
+  \fontsize{9bp}{9.5bp}\selectfont
+  \noindent{\sffamily\bfseries\fontsize{9bp}{9.5bp}\selectfont 参考文献}%
   \hspace{0.8em}\ignorespaces
 }{%
   \par
   \endgroup
 }
 
-\DeclareNameFormat{jspsrefname}{%
-  \usebibmacro{jsps:name:family}%
-  \ifboolexpr{
-    test {\ifnumequal{\value{listcount}}{\value{liststop}}}
-    and
-    test \ifmorenames
-  }
-    {\addspace\mkbibemph{et\addabbrvspace al\adddot}}
-    {}%
+\newcommand{\JSPSRef}[1]{%
+  \ifcsname JSPSReference@#1\endcsname
+    \csname JSPSReference@#1\endcsname.\hspace{0.7em}\allowbreak
+  \else
+    \PackageError{main}{Unknown reference key `#1'}
+      {Add the key to references.bib and rebuild references.tex.}%
+  \fi
 }
-
-\DeclareFieldFormat{jspstitle}{#1}
-\DeclareFieldFormat{jspsvenue}{#1}
-\DeclareFieldFormat{jspsjournal}{\mkbibemph{#1}}
-\DeclareFieldFormat{jspsvolume}{\mkbibbold{#1}}
-\DeclareFieldFormat{jspspages}{#1}
-\DeclareFieldFormat{jspseprint}{#1}
-
-\newbibmacro*{jsps:venue}{%
-  \iffieldundef{booktitle}
-    {\iffieldundef{journaltitle}
-       {\iffieldundef{eprint}
-          {}
-          {\printtext{arXiv:\printfield[jspseprint]{eprint}}}}
-       {\printfield[jspsjournal]{journaltitle}%
-        \iffieldundef{volume}
-          {}
-          {\setunit{\addspace}%
-           \printfield[jspsvolume]{volume}}%
-        \iffieldundef{number}
-          {}
-          {\printtext[parens]{\printfield{number}}}%
-        \iffieldundef{pages}
-          {}
-          {\setunit{\addcolon\space}%
-           \printfield[jspspages]{pages}}}}
-    {\printfield[jspsvenue]{booktitle}}%
-}
-
-\DeclareCiteCommand{\JSPSRef}
-  {}
-  {\printnames[jspsrefname]{labelname}%
-   \setunit{\addcomma\space}%
-   \printfield[jspstitle]{title}%
-   \setunit{\addcomma\space}%
-   \usebibmacro{jsps:venue}%
-   \setunit{\addspace}%
-   \printtext[parens]{\printfield{year}}%
-   \addperiod
-   \hspace{0.7em}\allowbreak}
-  {\multicitedelim}
-  {}
 
 % 作図前のレイアウト確認用。完成した図を配置するときに置き換えます。
 \newcommand{\DraftFigure}[2]{%
@@ -228,5 +152,6 @@
 \JSPSSection{2}{sections/section02.tex}
 \JSPSSection{3}{sections/section03.tex}
 \JSPSSection{4}{sections/section04.tex}
+\JSPSOverflowAppendix
 
 \end{document}

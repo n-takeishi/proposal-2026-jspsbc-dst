@@ -2,3 +2,5 @@ build/
 .venv/
 __pycache__/
 *.pyc
+references.tex
+figures/research-plan.pdf

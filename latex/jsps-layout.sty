@@ -23,7 +23,7 @@
   paperwidth=595.32bp,
   paperheight=841.92bp,
   left=51bp,
-  right=44.64bp,
+  right=51.12bp,
   top=208.24bp,
   bottom=56.70bp,
   headheight=0pt,
@@ -101,10 +101,10 @@
   {208.24bp,80.48bp,100.24bp,80.48bp,194.56bp,80.48bp,210.40bp}
 
 % The original form's page-1 instruction box is 6.48 bp wider than the boxes
-% on pages 2--7.  Section 1 keeps that wider measure across both of its pages;
-% the remaining sections use the form's standard measure.
+% on pages 2--7.  Use the narrower standard measure on every page so the body
+% has a consistent width throughout the application.
 \clist_const:Nn \c__jsps_right_margin_clist
-  {44.64bp,44.64bp,51.12bp,51.12bp,51.12bp,51.12bp,51.12bp}
+  {51.12bp,51.12bp,51.12bp,51.12bp,51.12bp,51.12bp,51.12bp}
 
 \cs_new_protected:Npn \__jsps_set_geometry:n #1
   {
@@ -121,14 +121,18 @@
 
 \box_new:N \l__jsps_section_box
 \box_new:N \l__jsps_page_box
+\box_new:N \g__jsps_section_three_overflow_box
+\dim_new:N \l__jsps_overflow_dim
 
 % Typeset one application section into a fixed number of form pages.  The
 % source is first collected as a breakable vertical list, then split to the
-% exact height available on each form page.  Content left after the allocated
-% pages is deliberately clipped with a warning: draft builds must remain
-% usable even while a section is too long.
+% exact height available on each form page.  Section 3 overflow is retained
+% for a draft appendix; other sections continue to be clipped with a warning.
 \cs_new_protected:Npn \__jsps_typeset_section:nnnn #1#2#3#4
   {
+    \int_compare:nNnT {#1} = {3}
+      { \box_gclear:N \g__jsps_section_three_overflow_box }
+
     \int_compare:nNnF {\value{page}} = {#2}
       {
         \PackageError{jsps-layout}
@@ -182,14 +186,76 @@
         \clearpage
       }
 
-    \dim_compare:nNnT
+    \dim_set:Nn \l__jsps_overflow_dim
       { \box_ht:N \l__jsps_section_box + \box_dp:N \l__jsps_section_box }
-      > { 1bp }
+    \dim_compare:nNnT { \l__jsps_overflow_dim } > { 1bp }
       {
-        \PackageWarningNoLine{jsps-layout}
-          {Section~#1~exceeds~its~#3-page~allocation;~overflow~from~#4~was~clipped}
+        \int_compare:nNnTF {#1} = {3}
+          {
+            \PackageWarningNoLine{jsps-layout}
+              {Section~#1~exceeds~its~#3-page~allocation~by~
+               \dim_use:N \l__jsps_overflow_dim;~overflow~from~#4~was~moved~to~the~draft~appendix}
+            \box_gset_eq_drop:NN
+              \g__jsps_section_three_overflow_box
+              \l__jsps_section_box
+          }
+          {
+            \PackageWarningNoLine{jsps-layout}
+              {Section~#1~exceeds~its~#3-page~allocation~by~
+               \dim_use:N \l__jsps_overflow_dim;~overflow~from~#4~was~clipped}
+          }
       }
     \box_clear:N \l__jsps_section_box
+  }
+
+% During drafting, preserve section 3 overflow on one or more extra pages so
+% that authors can see exactly what must eventually be shortened.  The normal
+% seven form pages stay first and unchanged; this appendix disappears as soon
+% as section 3 fits in its two-page allocation.
+\cs_new_protected:Npn \__jsps_emit_overflow_pages:
+  {
+    \box_if_empty:NF \l__jsps_section_box
+      {
+        \__jsps_set_geometry:n {6}
+        \thispagestyle{empty}
+        \dim_compare:nNnTF
+          { \box_ht:N \l__jsps_section_box + \box_dp:N \l__jsps_section_box }
+          > { \textheight }
+          {
+            \vbox_set_split_to_ht:NNn
+              \l__jsps_page_box
+              \l__jsps_section_box
+              { \textheight }
+          }
+          {
+            \box_set_eq_drop:NN
+              \l__jsps_page_box
+              \l__jsps_section_box
+          }
+        \box_use_drop:N \l__jsps_page_box
+        \clearpage
+        \__jsps_emit_overflow_pages:
+      }
+  }
+
+\cs_new_protected:Npn \__jsps_emit_section_three_overflow:
+  {
+    \box_if_empty:NF \g__jsps_section_three_overflow_box
+      {
+        \__jsps_set_geometry:n {6}
+        \vbox_set:Nn \l__jsps_section_box
+          {
+            \hsize=\textwidth
+            \linewidth=\hsize
+            \columnwidth=\hsize
+            \JSPSBodyStyle
+            \noindent{\sffamily\bfseries 第3節の超過分（調整用）}\par\nobreak
+            \vskip 0.2\baselineskip
+            \vbox_unpack_drop:N \g__jsps_section_three_overflow_box
+          }
+
+        \__jsps_emit_overflow_pages:
+      }
   }
 
 \NewDocumentCommand{\JSPSSection}{m m}
@@ -207,4 +273,7 @@
           {Use section numbers 1 through 4.}
       }
   }
+
+\NewDocumentCommand{\JSPSOverflowAppendix}{}
+  { \__jsps_emit_section_three_overflow: }
 \ExplSyntaxOff
