@@ -1,0 +1,76 @@
+\documentclass[11pt,border=1.5bp]{standalone}
+
+\usepackage{luatexja-fontspec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmainjfont[
+  BoldFont={Harano Aji Gothic Medium}
+]{Harano Aji Mincho}
+\setsansjfont[
+  BoldFont={Harano Aji Gothic Medium}
+]{Harano Aji Gothic Medium}
+
+\definecolor{processblue}{RGB}{219,234,244}
+\definecolor{processline}{RGB}{47,89,117}
+\definecolor{warningfill}{RGB}{244,226,222}
+\definecolor{warningline}{RGB}{137,72,62}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{7.2bp}{8.2bp}\selectfont,
+  >=Stealth,
+  box/.style={
+    rounded corners=1.5bp,
+    draw=black!55,
+    fill=black!4,
+    minimum height=0.64cm,
+    align=center,
+    inner xsep=2.5bp,
+    inner ysep=1.5bp
+  },
+  model/.style={box,draw=processline,fill=processblue},
+  warning/.style={box,draw=warningline,fill=warningfill},
+  flow/.style={->,line width=0.65bp,draw=black!70},
+  feedback/.style={->,line width=0.6bp,draw=processline}
+]
+  \node[anchor=west,font=\sffamily\bfseries\fontsize{7.4bp}{8.4bp}\selectfont]
+    at (0,3.35) {従来：接触を省く};
+  \node[box,text width=2.15cm] (old) at (1.25,2.77)
+    {接地中は\\予測できる};
+  \node[warning,text width=2.15cm] (miss) at (5.20,2.77)
+    {着地直後に\\予測がずれる};
+  \draw[flow] (old) -- node[above,font=\sffamily\bfseries\fontsize{6.5bp}{7bp}\selectfont]
+    {着地} (miss);
+  \draw[warningline,line width=0.75bp]
+    (3.17,2.48) -- (3.35,2.65) -- (3.52,2.48) -- (3.70,2.65);
+
+  \node[anchor=west,font=\sffamily\bfseries\fontsize{7.4bp}{8.4bp}\selectfont,
+    text=processline] at (0,2.12) {本研究：接触を分けて学ぶ};
+  \node[model,text width=1.56cm] (stance1) at (0.95,1.47)
+    {接地中の\\運動};
+  \node[model,text width=1.56cm] (touch) at (3.25,1.47)
+    {着地時の\\補正};
+  \node[model,text width=1.56cm] (stance2) at (5.55,1.47)
+    {次の接地中の\\運動};
+  \draw[flow] (stance1) -- (touch);
+  \draw[flow] (touch) -- (stance2);
+
+  \node[box,text width=1.78cm] (predict) at (2.00,0.44)
+    {複数歩を\\予測};
+  \node[box,text width=1.78cm] (control) at (4.52,0.44)
+    {実時間で\\制御};
+  \draw[flow] (predict) -- (control);
+  \draw[feedback] (stance2.south) |- (control.north);
+  \draw[feedback] (control.south) to[out=-105,in=-75]
+    node[below,font=\sffamily\fontsize{6.4bp}{7.2bp}\selectfont]
+    {実機の失敗例を次の学習へ戻す} (predict.south);
+
+  \node[anchor=east,font=\sffamily\fontsize{6.2bp}{7bp}\selectfont,text=black!65]
+    at (6.50,-0.34) {離地では状態を跳ばさず、運動の規則を切り替える};
+\end{tikzpicture}
+\end{document}

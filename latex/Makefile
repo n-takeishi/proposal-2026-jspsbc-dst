@@ -14,7 +14,12 @@ REFERENCE_TEX := references.tex
 REFERENCE_GENERATOR := tools/generate_references.py
 RESEARCH_PLAN_SOURCE := figures/research-plan.ltx
 RESEARCH_PLAN_PDF := figures/research-plan.pdf
-GENERATED_SOURCES := $(REFERENCE_TEX) $(RESEARCH_PLAN_PDF)
+CONTACT_PIPELINE_SOURCE := figures/contact-pipeline.ltx
+CONTACT_PIPELINE_PDF := figures/contact-pipeline.pdf
+COLLABORATION_LOOP_SOURCE := figures/collaboration-loop.ltx
+COLLABORATION_LOOP_PDF := figures/collaboration-loop.pdf
+GENERATED_SOURCES := $(REFERENCE_TEX) $(RESEARCH_PLAN_PDF) \
+	$(CONTACT_PIPELINE_PDF) $(COLLABORATION_LOOP_PDF)
 
 LATEXMK_FLAGS := -lualatex \
 	-interaction=nonstopmode -halt-on-error -file-line-error
@@ -87,6 +92,18 @@ $(RESEARCH_PLAN_PDF): $(RESEARCH_PLAN_SOURCE) | $(FIGURE_BUILD_DIR)
 		$(RESEARCH_PLAN_SOURCE)
 	touch $(RESEARCH_PLAN_PDF)
 
+$(CONTACT_PIPELINE_PDF): $(CONTACT_PIPELINE_SOURCE) | $(FIGURE_BUILD_DIR)
+	$(LATEXMK) $(LATEXMK_FLAGS) \
+		-auxdir=$(FIGURE_BUILD_DIR) -outdir=figures -jobname=contact-pipeline \
+		$(CONTACT_PIPELINE_SOURCE)
+	touch $(CONTACT_PIPELINE_PDF)
+
+$(COLLABORATION_LOOP_PDF): $(COLLABORATION_LOOP_SOURCE) | $(FIGURE_BUILD_DIR)
+	$(LATEXMK) $(LATEXMK_FLAGS) \
+		-auxdir=$(FIGURE_BUILD_DIR) -outdir=figures -jobname=collaboration-loop \
+		$(COLLABORATION_LOOP_SOURCE)
+	touch $(COLLABORATION_LOOP_PDF)
+
 $(BODY_PDF): $(TEX_SOURCES) $(GENERATED_SOURCES) $(BUILD_SCHEMA_STAMP) | $(BUILD_DIR)
 	$(LATEXMK) $(LATEXMK_FLAGS) \
 		-outdir=$(BUILD_DIR) -jobname=body main.tex
@@ -107,4 +124,5 @@ clean:
 	rm -f $(BUILD_DIR)/.lightweight-references-v1 $(BUILD_SCHEMA_STAMP)
 	rm -f $(BODY_PDF) $(FINAL_PDF)
 	rm -f $(REFERENCE_TEX) $(RESEARCH_PLAN_PDF)
+	rm -f $(CONTACT_PIPELINE_PDF) $(COLLABORATION_LOOP_PDF)
 	rm -rf $(QUICK_BUILD_DIR) $(BUILD_DIR)/figures $(FIGURE_BUILD_DIR)

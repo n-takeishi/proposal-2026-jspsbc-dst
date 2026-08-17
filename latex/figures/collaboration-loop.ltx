@@ -1,0 +1,60 @@
+\documentclass[11pt,border=1.5bp]{standalone}
+
+\usepackage{luatexja-fontspec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmainjfont[
+  BoldFont={Harano Aji Gothic Medium}
+]{Harano Aji Mincho}
+\setsansjfont[
+  BoldFont={Harano Aji Gothic Medium}
+]{Harano Aji Gothic Medium}
+
+\definecolor{teamblue}{RGB}{219,234,244}
+\definecolor{teamline}{RGB}{47,89,117}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily\fontsize{7.4bp}{8.4bp}\selectfont,
+  >=Stealth,
+  team/.style={
+    rounded corners=2bp,
+    draw=teamline,
+    fill=teamblue,
+    minimum width=3.15cm,
+    minimum height=1.12cm,
+    align=center,
+    inner sep=2bp
+  },
+  shared/.style={
+    rounded corners=2bp,
+    draw=black!60,
+    fill=black!5,
+    minimum width=3.15cm,
+    minimum height=1.12cm,
+    align=center,
+    inner sep=2bp
+  },
+  direct/.style={<->,line width=0.65bp,draw=black!70},
+  return/.style={->,line width=0.75bp,draw=teamline}
+]
+  \node[team] (jp) at (0,0)
+    {\textbf{日本側}\\接触モデル・誤差・安定性};
+  \node[shared] (shared) at (4.25,0)
+    {\textbf{共通仕様}\\予測器・評価基準・安全停止};
+  \node[team] (in) at (8.50,0)
+    {\textbf{インド側}\\実機・地形データ・制御試験};
+  \draw[direct] (jp) -- node[above,font=\sffamily\fontsize{6.4bp}{7bp}\selectfont]
+    {仮定と計測制約を照合} (shared);
+  \draw[direct] (shared) -- node[above,font=\sffamily\fontsize{6.4bp}{7bp}\selectfont]
+    {同じ基準で再試験} (in);
+  \draw[return] (in.south) to[out=-110,in=-70]
+    node[below,font=\sffamily\bfseries\fontsize{6.7bp}{7.4bp}\selectfont]
+    {実機で見つけた失敗例を理論へ戻し、その場で条件を改訂} (jp.south);
+\end{tikzpicture}
+\end{document}

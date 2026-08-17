@@ -4,6 +4,8 @@
 \usepackage{jsps-layout}
 \usepackage{array}
 \usepackage{wrapfig}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb,bm}
 \input{references.tex}
 
 % 必要な追加パッケージや自分用マクロは、この位置に記載してください。
@@ -23,14 +25,22 @@
   \vspace{0.10\baselineskip}%
 }
 
-\newcommand{\JSPSMinorHead}[1]{%
+\newcommand{\JSPSMinorHeadStart}{%
   \par\addvspace{0.20\baselineskip}%
+}
+
+\newcommand{\JSPSMinorHeadInline}[1]{%
   \begingroup
   \setlength{\fboxsep}{0.5bp}%
   \setlength{\fboxrule}{0.5bp}%
-  \noindent\fbox{\bfseries #1}%
+  \fbox{\bfseries #1}%
   \endgroup
   \nobreak\hspace{0.6em}\ignorespaces
+}
+
+\newcommand{\JSPSMinorHead}[1]{%
+  \JSPSMinorHeadStart
+  \noindent\JSPSMinorHeadInline{#1}%
 }
 
 % 本文中の著者年引用。引数には references.bib のラベルを指定する。
